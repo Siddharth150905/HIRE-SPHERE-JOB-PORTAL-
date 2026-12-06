@@ -1,3 +1,5 @@
+const connection = require("../config/bullmqConnection");
+
 const {
  Worker
 } = require("bullmq");
@@ -36,10 +38,7 @@ const worker =
   },
 
   {
-   connection:{
-    host:"127.0.0.1",
-    port:6379,
-   },
+   connection,
   }
 
  );

@@ -9,6 +9,18 @@ const {generateAccessToken ,generateRefreshToken,}=require("../utils/generateTok
 const crypto = require("crypto");
 const sendEmail = require("../utils/sendEmail");
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+};
+
+const frontendUrl = (
+  process.env.FRONTEND_URL ||
+  process.env.CLIENT_URL ||
+  "http://localhost:5173"
+).replace(/\/$/, "");
+
 exports.registerUser=async (req,res,next)=>{
 try{
     const validatedData=registerSchema.parse(req.body);
@@ -41,8 +53,8 @@ try{
   await user.save();
   
   
-  const verificationUrl =
-  `http://localhost:5173/verify-email/${verificationToken}`;
+ const verificationUrl =
+  `${frontendUrl}/verify-email/${verificationToken}`;
   
   const message = `
   Welcome to Job Portal
@@ -160,10 +172,10 @@ exports.loginUser=async(req,res,next)=>{
 exports.logoutUser = async (req, res,next) => {
   try{
 
-    res.cookie("refreshToken", "", {
-      httpOnly: true,
-      expires: new Date(0),
-    });
+   res.cookie("refreshToken", "", {
+  ...cookieOptions,
+  expires: new Date(0),
+});
     
     res.status(200).json({
       success: true,
@@ -230,7 +242,7 @@ exports.forgotPassword = async (req, res, next) => {
     await user.save({ validateBeforeSave: false });
 
     // Create reset URL
-    const resetUrl = `http://localhost:5173/reset-password/${resetToken}`;
+   const resetUrl = `${frontendUrl}/reset-password/${resetToken}`;
 
     const message = `
 You requested password reset.
