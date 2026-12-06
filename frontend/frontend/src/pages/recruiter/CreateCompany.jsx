@@ -1,23 +1,36 @@
 import {
  useForm
-}
-from "react-hook-form";
+} from "react-hook-form";
 
 import {
- createCompany
-}
-from "../../api/companyApi";
+ useNavigate
+} from "react-router-dom";
 
-export default function
-CreateCompany(){
+import {
+ useCreateCompany
+} from "../../hooks/useCreateCompany";
+
+export default function CreateCompany() {
+
+ const navigate =
+  useNavigate();
 
  const {
   register,
   handleSubmit,
+  formState:{
+   errors,
+  },
  } = useForm();
 
+ const {
+  mutate,
+  isPending,
+ } =
+ useCreateCompany();
+
  const onSubmit =
- async(data) => {
+ (data) => {
 
   const formData =
    new FormData();
@@ -37,7 +50,9 @@ CreateCompany(){
    data.website
   );
 
-  if(data.logo?.[0]){
+  if (
+   data.logo?.[0]
+  ) {
 
    formData.append(
     "logo",
@@ -45,68 +60,196 @@ CreateCompany(){
    );
   }
 
-  try{
+  mutate(
+   formData,
+   {
+    onSuccess: () => {
 
-   await createCompany(
-    formData
-   );
+     navigate(
+      "/recruiter/company"
+     );
 
-   alert(
-    "Company created"
-   );
-
-  }catch(error){
-
-   console.log(error);
-  }
+    },
+   }
+  );
  };
 
- return(
+ return (
 
-  <form
-   onSubmit={
-    handleSubmit(
-     onSubmit
-    )
-   }
+  <div
+   className="
+    bg-white
+    rounded-xl
+    shadow
+    p-8
+   "
   >
 
-   <input
-    placeholder="Name"
-    {...register("name")}
-   />
-
-   <input
-    placeholder=
-    "Website"
-    {...register(
-      "website"
-    )}
-   />
-
-   <textarea
-    placeholder=
-    "Description"
-
-    {...register(
-      "description"
-    )}
-   />
-
-   <input
-    type="file"
-
-    {...register(
-      "logo"
-    )}
-   />
-
-   <button
-    type="submit"
+   <h1
+    className="
+     text-3xl
+     font-bold
+     mb-6
+    "
    >
     Create Company
-   </button>
+   </h1>
 
-  </form>
+   <form
+    onSubmit={
+     handleSubmit(
+      onSubmit
+     )
+    }
+    className="
+     space-y-5
+    "
+   >
+
+    <div>
+
+     <input
+      type="text"
+      placeholder="Company Name"
+      className="
+       w-full
+       border
+       rounded-lg
+       p-3
+      "
+
+      {...register(
+       "name",
+       {
+        required:
+         "Company name is required",
+       }
+      )}
+     />
+
+     {errors.name && (
+
+      <p
+       className="
+        text-red-500
+        text-sm
+        mt-1
+       "
+      >
+       {
+        errors.name
+         .message
+       }
+      </p>
+
+     )}
+
+    </div>
+
+    <div>
+
+     <textarea
+      rows="5"
+      placeholder="Company Description"
+      className="
+       w-full
+       border
+       rounded-lg
+       p-3
+      "
+
+      {...register(
+       "description",
+       {
+        required:
+         "Description is required",
+       }
+      )}
+     />
+
+     {errors.description && (
+
+      <p
+       className="
+        text-red-500
+        text-sm
+        mt-1
+       "
+      >
+       {
+        errors.description
+         .message
+       }
+      </p>
+
+     )}
+
+    </div>
+
+    <div>
+
+     <input
+      type="text"
+      placeholder="Website URL"
+      className="
+       w-full
+       border
+       rounded-lg
+       p-3
+      "
+
+      {...register(
+       "website"
+      )}
+     />
+
+    </div>
+
+    <div>
+
+     <label
+      className="
+       block
+       mb-2
+       font-medium
+      "
+     >
+      Company Logo
+     </label>
+
+     <input
+      type="file"
+
+      {...register(
+       "logo"
+      )}
+     />
+
+    </div>
+
+    <button
+     type="submit"
+     disabled={
+      isPending
+     }
+     className="
+      bg-blue-600
+      text-white
+      px-6
+      py-3
+      rounded-lg
+      hover:bg-blue-700
+     "
+    >
+     {
+      isPending
+       ? "Creating..."
+       : "Create Company"
+     }
+    </button>
+
+   </form>
+
+  </div>
  );
 }

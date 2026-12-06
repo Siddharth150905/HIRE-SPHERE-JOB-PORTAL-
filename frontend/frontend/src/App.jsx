@@ -35,6 +35,7 @@ from "./pages/public/JobsPage";
 
 import JobDetailsPage
 from "./pages/public/JobDetailsPage";
+import Notifications from "./pages/shared/Notifications";
 
 // AUTH
 
@@ -70,7 +71,10 @@ from "./pages/applicant/MyApplications";
 import SavedJobs
 from "./pages/applicant/SavedJobs";
 
+import RecruiterProfile from "./pages/recruiter/RecruiterProfile";
+
 // RECRUITER
+import EditCompany from "./pages/recruiter/EditCompany";
 import JobAnalytics from "./pages/recruiter/JobAnalytics";
 
 import RecruiterDashboard
@@ -90,6 +94,7 @@ from "./pages/recruiter/CreateJob";
 
 import EditJob
 from "./pages/recruiter/EditJob";
+import EditRecruiterProfile from "./pages/recruiter/EditRecruiterProfile";
 
 import JobApplicants from "./pages/recruiter/JobApplicants";
 
@@ -181,6 +186,13 @@ function App() {
      }
     >
 
+      <Route
+ path="/applicant/notifications"
+ element={
+  <Notifications />
+ }
+/>
+
      <Route
       element={
        <ApplicantLayout />
@@ -257,6 +269,13 @@ function App() {
        }
       />
 
+       <Route
+ path="/recruiter/notifications"
+ element={
+  <Notifications />
+ }
+/>
+
       <Route
        path="/recruiter/company"
        element={
@@ -270,6 +289,19 @@ function App() {
         <CreateCompany />
        }
       />
+
+
+      <Route
+ path="/recruiter/profile"
+ element={
+  <RecruiterProfile />
+ }
+/>
+
+      <Route
+ path="recruiter/company/edit/:id"
+ element={<EditCompany />}
+/>
 
       <Route
        path="/recruiter/jobs"
@@ -292,10 +324,15 @@ function App() {
        }
       />
 
-
+<Route
+ path="/recruiter/profile/edit"
+ element={
+  <EditRecruiterProfile />
+ }
+/>
 
       <Route
-       path="/recruiter/jobs/:jobId/applicants"
+       path="/recruiter/jobs/:id/applicants"
        element={
         <JobApplicants  />
        }
